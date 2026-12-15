@@ -1,0 +1,6 @@
+# K Cribs. Search engines and AI assistants are welcome to read every page.
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://kcribs.com/sitemap.xml
