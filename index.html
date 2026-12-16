@@ -301,11 +301,7 @@ legend{padding:0;font-family:var(--display);font-size:1.35rem;margin-bottom:6px}
 /*/static:css*/
 </style>
 </head>
-<body class="draft">
-
-<div class="draft-bar" id="draft-bar">
-  <p>Draft. Photos, rates, service prices and listings tagged sample are placeholders.</p>
-</div>
+<body>
 
 <header class="site-head" id="top">
   <div class="wrap">
@@ -564,7 +560,6 @@ legend{padding:0;font-family:var(--display);font-size:1.35rem;margin-bottom:6px}
     <p class="statement" id="review-statement"><!--static:review-statement-->Hosting in Cairo since 2022. Rated 4.86 out of 5 across more than 296 Airbnb reviews. Superhost.<!--/static:review-statement--></p>
     <div class="review-actions">
       <a class="btn btn-line" id="airbnb-link" href="#" target="_blank" rel="noopener" hidden>Read the reviews on Airbnb</a>
-      <p class="fine draft-only">Guest quotes appear here once guests have agreed to be quoted.</p>
     </div>
     <div class="review-list" id="review-list" hidden></div>
   </div>
@@ -670,7 +665,7 @@ legend{padding:0;font-family:var(--display);font-size:1.35rem;margin-bottom:6px}
    node tools/make-pages.js . https://kcribs.com   (rewrites apartments/, the area pages, faq.html and the pre-filled HTML on this page)
    ===================================================================== */
 var CONFIG = {
-  draft: true,            // false hides the draft bar, sample tags and photo labels
+  draft: false,           // true shows the draft bar, sample tags and photo labels
   whatsapp: '201050079697',          // digits only, with country code
   whatsappDisplay: '+20 105 0079697', // how the number is shown on the page
   email: 'stay@kcribs.com',          // bookings inbox
@@ -791,11 +786,14 @@ var UNITS = [
     cover:'media/playhouse/cover.jpg',
     photos:['media/playhouse/07.jpg', 'media/playhouse/01.jpg', 'media/playhouse/02.jpg', 'media/playhouse/03.jpg', 'media/playhouse/04.jpg', 'media/playhouse/05.jpg', 'media/playhouse/06.jpg', 'media/playhouse/08.jpg', 'media/playhouse/09.jpg', 'media/playhouse/30.jpg', 'media/playhouse/31.jpg', 'media/playhouse/32.jpg', 'media/playhouse/33.jpg', 'media/playhouse/10.jpg', 'media/playhouse/11.jpg', 'media/playhouse/12.jpg', 'media/playhouse/34.jpg', 'media/playhouse/17.jpg', 'media/playhouse/18.jpg', 'media/playhouse/19.jpg', 'media/playhouse/20.jpg', 'media/playhouse/21.jpg', 'media/playhouse/22.jpg', 'media/playhouse/23.jpg', 'media/playhouse/13.jpg', 'media/playhouse/14.jpg', 'media/playhouse/15.jpg', 'media/playhouse/16.jpg', 'media/playhouse/24.jpg', 'media/playhouse/25.jpg', 'media/playhouse/26.jpg', 'media/playhouse/27.jpg', 'media/playhouse/28.jpg', 'media/playhouse/29.jpg'],
     video:'', bookUrl:'' },
+  /* THE ROOFTOP: hidden until it is ready. To show it, delete this line and the closing mark below,
+     then add its photos, beds and bathrooms and take out sample:true.
   { id:'rooftop', name:'The Rooftop', bedrooms:2, sleeps:4, area:'zamalek', rate:190, tone:'#dccfbd', sample:true,
     blurb:'A rooftop with a jacuzzi, a fire pit and two master bedrooms.',
     desc:'Two master bedrooms that open onto a private roof with a jacuzzi and a fire pit.',
     features:['Two master bedrooms','Private rooftop','Jacuzzi','Fire pit'],
     photos:[], video:'', bookUrl:'' },
+  */
   { id:'eight-ball', name:'The Eight Ball', bedrooms:3, sleeps:6, baths:2, beds:'Two king beds and two 120 cm beds', area:'zamalek', rate:170, tone:'#eeeae1',
     blurb:'White boucl\u00e9, a pool table and three bedrooms on the ninth floor.',
     desc:'Three bedrooms and two bathrooms on the ninth floor, with an elevator. White boucl\u00e9 throughout and a pool table in the living room. Wide windows run the length of the room and look out over the city. There is a dining table for six. Two bedrooms have king beds, one with its own bathroom, and the third has two 120 cm beds.',
@@ -1376,7 +1374,13 @@ function setupHero(){
 
 /* ============================ one-time setup ============================ */
 function setup(){
-  if (!CONFIG.draft) document.body.classList.remove('draft');
+  /* Draft mode: the draft bar and notes are added here, so the page as served never carries them. */
+  if (CONFIG.draft){
+    document.body.classList.add('draft');
+    document.body.insertAdjacentHTML('afterbegin', '<div class="draft-bar" id="draft-bar"><p>Draft. Photos, rates, service prices and listings tagged sample are placeholders.</p></div>');
+    var ra = document.querySelector('.review-actions');
+    if (ra) ra.insertAdjacentHTML('beforeend', '<p class="fine draft-only">Guest quotes appear here once guests have agreed to be quoted.</p>');
+  }
 
   setupHero();
   $('#copyright').textContent = '© ' + new Date().getFullYear() + ' K Cribs';
