@@ -341,27 +341,35 @@ function textPage(o) {
       crumbLd([[o.crumb, abs(o.file)]])
     ] }] });
 }
+/* Owners page. Set by the owner (17 Dec 2026): K Cribs leases and manages in all areas, not only Zamalek,
+   inside compounds or outside them; it takes apartments, chalets, villas and whole buildings; Airbnb and
+   Booking.com are only examples of the platforms it lists on, and it has its own guests.
+   These two lists are for owners only. The areas guests can book are in index.html (AREAS). */
+const OWNER_AREAS = ['Zamalek', 'Dokki', 'Sheikh Zayed', '6th of October', 'New Cairo', 'the North Coast'];
+const OWNER_TYPES = ['apartments', 'chalets', 'villas', 'whole buildings'];
 function ownersPage() {
-  const ask = 'Hello ' + BRAND + ', I own an apartment in Cairo and would like to talk about working with you.';
-  const where = joinNames(live.map(a => a.name)) + ' today.' + (soon.length ? ' ' + joinNames(soon.map(a => a.name)) + (soon.length > 1 ? ' are' : ' is') + ' next.' : '');
+  const ask = 'Hello ' + BRAND + ', I own a property and would like to talk about working with you.';
   return textPage({
     file: 'owners.html', crumb: 'For owners',
-    title: 'For apartment owners in Cairo | ' + BRAND,
-    desc: BRAND + ' takes on apartments in Cairo and runs them as design-led short stays, on a lease or under management. For owners in ' + joinNames(AREAS.map(a => a.name)) + '.',
-    h1: 'Own an apartment in Cairo?',
-    lede: BRAND + ' takes on apartments in Cairo and runs them as design-led short stays.',
+    title: 'For property owners in Cairo and the North Coast | ' + BRAND,
+    desc: BRAND + ' leases and manages ' + joinNames(OWNER_TYPES) + ' in ' + joinNames(OWNER_AREAS) + ', and runs them as design-led short stays.',
+    h1: 'Own a property?',
+    lede: BRAND + ' leases and manages homes and runs them as design-led short stays.',
     sections: [
-      ['What we do', ['We design and furnish the apartment, photograph it and list it on Airbnb, Booking.com and this site. We host the guests and look after housekeeping and maintenance.']],
+      ['What we take on', [cap(joinNames(OWNER_TYPES)) + '.']],
+      ['Where', ['All areas, inside compounds or outside them: ' + joinNames(OWNER_AREAS) + '.']],
+      ['What we do', [
+        'We design and furnish the property and photograph it. We host the guests and look after housekeeping and maintenance.',
+        'We list it on several booking platforms, Airbnb and Booking.com among them, and we have our own guests who book direct.']],
       ['Two ways to work with us', [
-        'Lease. We rent your apartment on a long lease and pay you a fixed rent every month.',
-        'Management. We run the apartment for you and share the income from bookings.',
-        'Tell us which you prefer, or ask us which suits your apartment.']],
-      ['Where', [where]],
+        'Lease. We rent your property on a long lease and pay you a fixed rent every month.',
+        'Management. We run the property for you and share the income from bookings.',
+        'Tell us which you prefer, or ask us which suits your property.']],
       ['Our record', [statement]],
-      ['Tell us about your apartment', ['Send us the area, the floor, the number of bedrooms and bathrooms, and a few photos. We reply on WhatsApp.']]
+      ['Tell us about your property', ['Send us the area, the type of property, the number of bedrooms and bathrooms, and a few photos. We reply on WhatsApp.']]
     ],
     after: '<div class="after-grid"><a class="btn btn-primary" href="' + esc(waLink(ask)) + '" rel="noopener">Message us on WhatsApp</a>' +
-      (CONFIG.email ? ' <a class="btn btn-line" href="mailto:' + esc(CONFIG.email) + '?subject=' + encodeURIComponent('My apartment in Cairo') + '">Email us</a>' : '') + '</div>\n'
+      (CONFIG.email ? ' <a class="btn btn-line" href="mailto:' + esc(CONFIG.email) + '?subject=' + encodeURIComponent('My property') + '">Email us</a>' : '') + '</div>\n'
   });
 }
 function termsPage() {
