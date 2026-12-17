@@ -12,6 +12,7 @@
      apartments/<name>.html   one page per apartment (sample listings are skipped)
      <area>.html              one page per live area (zamalek.html, dokki.html)
      faq.html                 guest questions
+     owners.html, terms.html, privacy.html   plain text pages (their wording is in this file)
      pages.css                the home page's styles plus a few rules for these pages
      sitemap.xml, robots.txt, llms.txt
    and it pre-fills index.html itself (between <!--static:...--> markers) with
@@ -121,6 +122,9 @@ function cardHTML(u, root) {
 const pairs = list => '<ul class="pairs">\n' + list.map(p => '<li><span>' + esc(p[0]) + '</span> <span>' + esc(p[1]) + '</span></li>').join('\n') + '\n</ul>';
 const svcLi = s => '<li class="svc"><span class="svc-name">' + esc(s.name) + '</span>\n<span class="svc-desc">' + esc(s.desc) + '</span>\n<span class="svc-price">' + esc(servicePrice(s)) + '</span></li>';
 
+/* Plain text pages linked from every footer: file, link text. */
+const MORE_PAGES = [['owners.html', 'For owners'], ['terms.html', 'Terms'], ['privacy.html', 'Privacy']];
+
 function pageShell(o) {
   // o: root, file, title, desc, image, cta {href,label}, body, jsonld[]
   const r = o.root;
@@ -148,7 +152,7 @@ function pageShell(o) {
     '<footer class="site-foot">\n' +
     '  <nav class="foot-links" aria-label="More pages"><a href="' + r + 'index.html">All apartments in Cairo</a>' +
     live.map(a => '<a href="' + r + areaFile(a) + '">Apartments in ' + esc(a.name) + '</a>').join('') +
-    '<a href="' + r + 'faq.html">Questions</a><a href="' + esc(waLink()) + '" rel="noopener">WhatsApp ' + esc(waShown) + '</a>' +
+    '<a href="' + r + 'faq.html">Questions</a>' + MORE_PAGES.map(m => '<a href="' + r + m[0] + '">' + esc(m[1]) + '</a>').join('') + '<a href="' + esc(waLink()) + '" rel="noopener">WhatsApp ' + esc(waShown) + '</a>' +
     (CONFIG.email ? '<a href="mailto:' + esc(CONFIG.email) + '">' + esc(CONFIG.email) + '</a>' : '') + '</nav>\n' +
     '  <div class="wrap">\n    <img class="foot-logo" src="' + r + 'media/logo-full.png" alt="' + BRAND + '" width="494" height="453">\n' +
     '    <p class="foot-text"><span>Design-led apartments in Cairo, Egypt' + (CONFIG.since ? ', since ' + CONFIG.since : '') + '.</span><span>&copy; ' + BRAND + '</span></p>\n  </div>\n</footer>\n\n</body>\n</html>\n';
@@ -315,6 +319,112 @@ function faqPage() {
     ] }] });
 }
 
+/* ------------------------------------------------------------------ owners, terms, privacy */
+/* Plain text pages. Their wording lives here: edit it, then run this script again.
+   A paragraph is a string, or { html: '...' } when it needs a link.
+   Check-in times, house rules, areas and the review line are read from index.html, so they stay in step.
+   Nothing here states cancellation terms: the owner keeps those off the site. */
+const PAGES_UPDATED = '17 December 2026';   // change this when the wording of terms.html or privacy.html changes
+const para = p => '<p>' + (p && p.html ? p.html : esc(p)) + '</p>';
+const reach = 'WhatsApp ' + waShown + (CONFIG.email ? ' or at ' + CONFIG.email : '');
+function textPage(o) {
+  // o: file, crumb, title, desc, h1, lede, sections [[heading, [paragraphs]]], after (html), updated
+  const root = '';
+  const body =
+    '<section class="page-top"><div class="wrap">\n' + crumbs(root, [[o.crumb]]) + '\n<h1>' + esc(o.h1) + '</h1>\n<p class="lede">' + esc(o.lede) + '</p>\n</div></section>\n' +
+    '<section class="band rule"><div class="wrap">\n<div class="faq">\n' +
+    o.sections.map(x => '<div><h2>' + esc(x[0]) + '</h2>\n' + x[1].map(para).join('\n') + '</div>').join('\n') +
+    '\n</div>\n' + (o.after || '') + (o.updated ? '<p class="fine updated">Last updated ' + esc(o.updated) + '.</p>\n' : '') + '</div></section>';
+  return pageShell({ root, file: o.file, title: o.title, desc: o.desc, image: 'media/hero.jpg', cta: { href: 'index.html#apartments', label: 'Book a stay' }, body,
+    jsonld: [{ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebPage', '@id': abs(o.file), url: abs(o.file), name: o.title, description: o.desc, isPartOf: { '@id': BASE + '/#website' }, about: { '@id': businessId } },
+      crumbLd([[o.crumb, abs(o.file)]])
+    ] }] });
+}
+function ownersPage() {
+  const ask = 'Hello ' + BRAND + ', I own an apartment in Cairo and would like to talk about working with you.';
+  const where = joinNames(live.map(a => a.name)) + ' today.' + (soon.length ? ' ' + joinNames(soon.map(a => a.name)) + (soon.length > 1 ? ' are' : ' is') + ' next.' : '');
+  return textPage({
+    file: 'owners.html', crumb: 'For owners',
+    title: 'For apartment owners in Cairo | ' + BRAND,
+    desc: BRAND + ' takes on apartments in Cairo and runs them as design-led short stays, on a lease or under management. For owners in ' + joinNames(AREAS.map(a => a.name)) + '.',
+    h1: 'Own an apartment in Cairo?',
+    lede: BRAND + ' takes on apartments in Cairo and runs them as design-led short stays.',
+    sections: [
+      ['What we do', ['We design and furnish the apartment, photograph it and list it on Airbnb, Booking.com and this site. We host the guests and look after housekeeping and maintenance.']],
+      ['Two ways to work with us', [
+        'Lease. We rent your apartment on a long lease and pay you a fixed rent every month.',
+        'Management. We run the apartment for you and share the income from bookings.',
+        'Tell us which you prefer, or ask us which suits your apartment.']],
+      ['Where', [where]],
+      ['Our record', [statement]],
+      ['Tell us about your apartment', ['Send us the area, the floor, the number of bedrooms and bathrooms, and a few photos. We reply on WhatsApp.']]
+    ],
+    after: '<div class="after-grid"><a class="btn btn-primary" href="' + esc(waLink(ask)) + '" rel="noopener">Message us on WhatsApp</a>' +
+      (CONFIG.email ? ' <a class="btn btn-line" href="mailto:' + esc(CONFIG.email) + '?subject=' + encodeURIComponent('My apartment in Cairo') + '">Email us</a>' : '') + '</div>\n'
+  });
+}
+function termsPage() {
+  const pol = CONFIG.policies;
+  return textPage({
+    file: 'terms.html', crumb: 'Terms',
+    title: 'Terms | ' + BRAND + ' Cairo apartments',
+    desc: 'How booking and staying with ' + BRAND + ' in Cairo works: requests, prices, check-in and check-out, house rules and extras.',
+    h1: 'Terms',
+    lede: 'How booking and staying with ' + BRAND + ' works.',
+    sections: [
+      ['Who we are', [BRAND + ' hosts design-led apartments in Cairo, Egypt. Reach us on ' + reach + '.']],
+      ['Booking', [
+        'Sending a request from this site does not make a booking, and nothing is charged when you send one.',
+        'We check the calendar and reply on WhatsApp with the final price for your stay and ' + (CONFIG.cardPayments ? 'a secure payment link.' : 'how to pay.'),
+        'Your stay is booked once we confirm it to you in writing.']],
+      ['Prices', [
+        'Rates on this site are in US dollars per night. They depend on the apartment' + (CONFIG.seasonalRates ? ' and the season' : '') + '.',
+        'The price that applies to your stay is the one we confirm for your dates.',
+        'Extras such as airport transfers and tours cost what the site lists, or what we quote when the price is on request.']],
+      ['Arriving and leaving', [
+        'Check-in is ' + lower(pol.checkIn) + ' and check-out is ' + lower(pol.checkOut) + '.',
+        'Early check-in depends on availability and comes with an extra fee.',
+        'Self check-in is available. We send the check-in details before you arrive.',
+        'You can leave your luggage with us at any time.']],
+      ['Guests and house rules', [
+        'A booking covers the number of guests we confirm, up to the number the apartment sleeps.'].concat(
+        pol.rules.length ? ['House rules in every apartment: ' + joinNames(pol.rules.map(lower)) + '.'] : [])],
+      ['Extras', ['Tours, transfers and other extras are arranged by ' + BRAND + '. Some are carried out by drivers and guides we work with.']],
+      ['This site', ['We keep the descriptions, photos and prices on this site up to date. If something on the site differs from what we confirm to you in writing, what we confirm applies.']],
+      ['Your details', [{ html: 'How we handle your details is on the <a href="privacy.html">Privacy</a> page.' }]],
+      ['Questions', [{ html: 'Ask us on ' + esc(reach) + ' before you book. Short answers are on the <a href="faq.html">Questions</a> page.' }]]
+    ],
+    updated: PAGES_UPDATED
+  });
+}
+function privacyPage() {
+  return textPage({
+    file: 'privacy.html', crumb: 'Privacy',
+    title: 'Privacy | ' + BRAND + ' Cairo apartments',
+    desc: 'What ' + BRAND + ' does with the details you send when you ask about or book an apartment in Cairo.',
+    h1: 'Privacy',
+    lede: 'What ' + BRAND + ' does with your details.',
+    sections: [
+      ['What this site collects', [
+        'This site has no accounts, sets no cookies and uses no advertising or tracking tools.',
+        'The booking form does not save what you type. It puts your request into a WhatsApp message or an email, and you send it yourself.']],
+      ['What you send us', ['A booking request carries the apartment, your dates, the number of guests and any extras you chose, with your name, phone number, email address and any note you add.']],
+      ['How we use them', [
+        'We use your details to answer your request, to confirm and arrange your stay and the extras you asked for, and to reach you about it.',
+        'We do not sell your details.']],
+      ['Who else sees them', [
+        'Your messages travel through WhatsApp or your email provider, under their own privacy terms.',
+        'If you book an extra, we give the driver or guide what they need to do it, such as your name, the time and the place.',
+        'We pass details to the authorities only where the law requires it.']],
+      ['Hosting and fonts', ['This site is hosted on GitHub Pages and loads its fonts from Google Fonts. When your browser loads a page, those services receive technical data such as your IP address, as with any website.']],
+      ['How long we keep them', ['We keep booking messages and records for as long as we need them to run stays and keep our accounts.']],
+      ['Your choices', ['Ask us what we hold about you, or ask us to correct or delete it, on ' + reach + '.']]
+    ],
+    updated: PAGES_UPDATED
+  });
+}
+
 /* ------------------------------------------------------------------ index.html: pre-fill what the script draws */
 function fill(html, id, inner) {
   const a = '<!--static:' + id + '-->', b = '<!--/static:' + id + '-->', block = a + inner + b;
@@ -385,11 +495,11 @@ function patchIndex() {
     '<li><span class="k">Where</span> <span>Cairo, Egypt</span></li>\n');
 
   index = block(index, 'foot-links',
-    '  <nav class="foot-links" aria-label="More pages">' + live.map(a => '<a href="' + areaFile(a) + '">Apartments in ' + esc(a.name) + '</a>').join('') + '<a href="faq.html">Questions</a></nav>',
+    '  <nav class="foot-links" aria-label="More pages">' + live.map(a => '<a href="' + areaFile(a) + '">Apartments in ' + esc(a.name) + '</a>').join('') + '<a href="faq.html">Questions</a>' + MORE_PAGES.map(m => '<a href="' + m[0] + '">' + esc(m[1]) + '</a>').join('') + '</nav>',
     /<footer class="site-foot">/, 'after');
 
   const note = '   After changing sections 1 to 5, rebuild the static pages so search engines and AI assistants read the same thing:\n' +
-    '   node tools/make-pages.js . ' + BASE + '   (rewrites apartments/, the area pages, faq.html and the pre-filled HTML on this page)';
+    '   node tools/make-pages.js . ' + BASE + '   (rewrites apartments/, the area pages, faq.html, the owners, terms and privacy pages, and the pre-filled HTML on this page)';
   if (index.indexOf('node tools/make-pages.js') === -1)
     index = index.replace(/(   1\. SETTINGS\.[^\n]*\n)/, (m, a) => a + note + '\n');
   fs.writeFileSync(indexPath, index);
@@ -397,7 +507,7 @@ function patchIndex() {
 
 /* ------------------------------------------------------------------ pages.css */
 const PAGE_CSS = `
-/* ---- static pages (apartments/, area pages, faq.html) ---- */
+/* ---- static pages (apartments/, area pages, faq.html, owners.html, terms.html, privacy.html) ---- */
 .page-nav{display:flex;gap:24px}
 .page-nav a{text-decoration:none;font-size:.95rem;color:var(--ink-dim);padding:6px 0}
 .page-nav a:hover{color:var(--ink)}
@@ -436,6 +546,8 @@ table.glance{border-collapse:collapse;width:100%;min-width:640px;font-size:.96re
 .faq div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .faq h2{font-size:1.45rem}
 .faq p{color:var(--ink-dim)}
+.faq p a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px}
+.updated{margin-top:22px}
 `;
 
 /* ------------------------------------------------------------------ write everything */
@@ -448,8 +560,11 @@ units.forEach(u => written.push(write(aptFile(u), apartmentPage(u))));
 const areaPages = live.map(a => [a, areaPage(a)]).filter(x => x[1]);
 areaPages.forEach(x => written.push(write(areaFile(x[0]), x[1])));
 written.push(write('faq.html', faqPage()));
+written.push(write('owners.html', ownersPage()));
+written.push(write('terms.html', termsPage()));
+written.push(write('privacy.html', privacyPage()));
 
-const urls = [''].concat(areaPages.map(x => areaFile(x[0])), units.map(aptFile), ['faq.html']);
+const urls = [''].concat(areaPages.map(x => areaFile(x[0])), units.map(aptFile), ['faq.html'], MORE_PAGES.map(m => m[0]));
 written.push(write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => '  <url><loc>' + esc(BASE + '/' + u) + '</loc><lastmod>' + TODAY + '</lastmod></url>').join('\n') + '\n</urlset>\n'));
 written.push(write('robots.txt', '# ' + BRAND + '. Search engines and AI assistants are welcome to read every page.\nUser-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: ' + BASE + '/sitemap.xml\n'));
@@ -462,7 +577,7 @@ written.push(write('llms.txt',
   '## Areas\n\n' + areaPages.map(x => '- [' + x[0].name + '](' + abs(areaFile(x[0])) + '): ' + x[0].desc).join('\n') + (soon.length ? '\n- Coming soon: ' + joinNames(soon.map(a => a.name)) + '.' : '') + '\n\n' +
   '## Booking\n\n' + faqItems().filter(x => /cost|book\?|check-in|check in|luggage|visitors|house rules|transfers/.test(x[0])).map(x => '- ' + x[0] + ' ' + x[1].join(' ')).join('\n') + '\n\n' +
   '## Contact\n\n- WhatsApp: ' + waShown + ' (' + waLink() + ')\n' + (CONFIG.email ? '- Email: ' + CONFIG.email + '\n' : '') + (insta ? '- Instagram: ' + insta + '\n' : '') +
-  '- Website: ' + BASE + '/\n- Questions: ' + abs('faq.html') + '\n'));
+  '- Website: ' + BASE + '/\n- Questions: ' + abs('faq.html') + '\n' + MORE_PAGES.map(m => '- ' + m[1] + ': ' + abs(m[0]) + '\n').join('')));
 
 console.log('Site address: ' + BASE);
 console.log('Apartments: ' + units.map(u => u.name).join(', '));

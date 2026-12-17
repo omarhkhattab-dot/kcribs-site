@@ -278,7 +278,7 @@ legend{padding:0;font-family:var(--display);font-size:1.35rem;margin-bottom:6px}
 .foot-links a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 /*/static:css*/
 
-/* ---- static pages (apartments/, area pages, faq.html) ---- */
+/* ---- static pages (apartments/, area pages, faq.html, owners.html, terms.html, privacy.html) ---- */
 .page-nav{display:flex;gap:24px}
 .page-nav a{text-decoration:none;font-size:.95rem;color:var(--ink-dim);padding:6px 0}
 .page-nav a:hover{color:var(--ink)}
@@ -317,3 +317,5 @@ table.glance{border-collapse:collapse;width:100%;min-width:640px;font-size:.96re
 .faq div{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .faq h2{font-size:1.45rem}
 .faq p{color:var(--ink-dim)}
+.faq p a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px}
+.updated{margin-top:22px}
